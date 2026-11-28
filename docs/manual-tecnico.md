@@ -19,7 +19,7 @@
 
 | Colección | Contenido | Subcolecciones |
 |---|---|---|
-| `usuarios/{uid}` | Perfil, rol, negocio y sucursal | `misNegocios`, `carritoItems`, `direcciones`, `favoritos` |
+| `usuarios/{uid}` | Perfil, rol, negocio y sucursal | `misNegocios`, `carritoItems`, `direcciones`, `favoritos`, `dispositivos` (preparada para avisos push) |
 | `negocios/{id}` | Restaurante | `privado`, `publico`, `cupones` (con `usos`), `actividad`, `clientes`, `resenas`, `reclamos` |
 | `sucursales/{id}` | Sucursal de un negocio | `horarios`, `mesas` |
 | `categorias`, `productos`, `complementos`, `variantes` | Catálogo (cada documento lleva `idNegocio`) | |
