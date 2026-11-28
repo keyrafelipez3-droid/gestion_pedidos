@@ -36,26 +36,27 @@ Tipografía: **Bricolage Grotesque** (títulos) y **Figtree** (texto). Botones t
 ## Seguridad
 
 - Reglas de Firestore por rol y por negocio (multi-tenant): cada escritura valida **quién** y **qué campos**; el servidor rechaza precios de envío alterados, descuentos mayores al cupón, estados inventados, etc.
-- Verificación en dos pasos (TOTP) obligatoria para el personal, contraseñas fuertes, cierre por inactividad, confirmación de identidad para acciones sensibles, verificación de correo para clientes.
+- Verificación en dos pasos (TOTP) con app autenticadora: la app se la pide activar a todo el personal antes de entrar a su panel y, una vez activa, Firebase pide el código en cada inicio de sesión. Para los clientes es opcional. Además: contraseñas fuertes, cierre por inactividad, confirmación de identidad para acciones sensibles y verificación de correo para clientes.
 - Acuerdo de confidencialidad firmado por el personal y aceptación de términos por los clientes, con versión y fecha del servidor.
 - Registro de actividad que no se puede editar ni borrar.
 
 ## Calidad
 
-- **Pruebas automáticas:** unas 50 pruebas en Dart (`test/`) y 60 pruebas de las reglas de seguridad (más de 120 comprobaciones) en el emulador de Firestore (`test_reglas/`).
+- **Pruebas automáticas:** 158 pruebas en Dart (`test/`, 33 archivos) y 156 pruebas de las reglas de seguridad en el emulador de Firestore (`test_reglas/`).
 - **Integración continua:** GitHub Actions ejecuta en cada Pull Request el análisis, las pruebas, la compilación web y las pruebas de reglas (`.github/workflows/ci.yml`).
-- Modo sin conexión, registro automático de errores y listas que se cargan por partes.
+- Modo sin conexión en el celular (copia local de hasta 100 MB; en la web no se guarda copia porque la computadora de la caja suele ser compartida), registro automático de errores y listas que se cargan por partes.
 
 ## Tecnología
 
-- Flutter (Material 3) · Dart 3.9
+- Flutter 3.35.7 (Material 3) · Dart 3.9.2
 - Firebase: Authentication (con MFA), Cloud Firestore, Hosting, App Check (preparado)
-- flutter_map + OpenStreetMap, geolocator, url_launcher, phone_numbers_parser, archive (Excel)
+- flutter_map + OpenStreetMap (mapa) y Nominatim (búsqueda de direcciones), geolocator, url_launcher, phone_numbers_parser, archive (Excel)
+- Fotos en Cloudinary (plan gratuito; Firebase Storage pide el plan Blaze) y traducción de notas con MyMemory
 - Funciona con el **plan gratuito** de Firebase. Las funciones de servidor que necesitan el plan Blaze ya están escritas en `functions/` y se activan cuando haga falta (ver `functions/README.md`).
 
 ## Cómo ejecutarla
 
-1. Instala Flutter estable y verifica con `flutter doctor`.
+1. Instala Flutter 3.35.7 (con versiones más nuevas `camera_web` no compila para web) y verifica con `flutter doctor`.
 2. `flutter pub get`
 3. La configuración de Firebase del proyecto `gestion-pedidos-univalle` ya está incluida (`lib/firebase_options.dart`). Para otro proyecto: `flutterfire configure`.
 4. Publica reglas e índices: `firebase deploy --only firestore`
@@ -82,10 +83,13 @@ lib/
   theme/       tokens de diseño y marca
   utils/       utilidades (teléfonos, reportes, formato, comanda)
   widgets/     componentes reutilizables
+assets/            imágenes, sonido de pedido nuevo y fuente Poppins
 test/              pruebas unitarias (Dart)
 test_reglas/       pruebas de las reglas de seguridad (emulador)
 functions/         funciones del servidor (preparadas para el plan Blaze)
 scripts/respaldo/  copia de seguridad de Firestore
+scripts/demo/      datos de demostración (restaurantes, pedidos, fotos, directorio)
+docs/              manual técnico, manual de usuario, guía de la consola, Play Store
 firestore.rules / firestore.indexes.json
 ```
 
