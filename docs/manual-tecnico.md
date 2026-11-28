@@ -17,20 +17,24 @@
 
 ## Datos principales en Firestore
 
-| Ruta | Contenido |
-|---|---|
-| `usuarios/{uid}` | Perfil, rol, negocio. Subcolecciones: direcciones, favoritos, `misNegocios` |
-| `negocios/{id}` | Restaurante. Subcolecciones: sucursales, productos, categorías, cupones, clientes, mesas, cajas, horarios, reseñas, actividad |
-| `negocios/{id}/cupones/{codigo}/usos/{uid}` | Marca que el cliente ya usó el cupón |
-| `pedidos/{id}` | Pedido sin datos personales. Subcolecciones: `detalle`, `historialEstados` |
-| `pedidos/{id}/privado/contacto` | Dirección, teléfono, NIT y razón social del cliente |
-| `solicitudesNegocio/{uid}` | Pedido de alta de un restaurante |
-| `plataforma/...` | Versión mínima, errores de la app |
+| Colección | Contenido | Subcolecciones |
+|---|---|---|
+| `usuarios/{uid}` | Perfil, rol, negocio y sucursal | `misNegocios`, `carritoItems`, `direcciones`, `favoritos` |
+| `negocios/{id}` | Restaurante | `privado`, `publico`, `cupones` (con `usos`), `actividad`, `clientes`, `resenas`, `reclamos` |
+| `sucursales/{id}` | Sucursal de un negocio | `horarios`, `mesas` |
+| `categorias`, `productos`, `complementos`, `variantes` | Catálogo (cada documento lleva `idNegocio`) | |
+| `pedidos/{id}` | Pedido sin datos personales | `detalle`, `historialEstados`, `control`, `privado` (dirección, teléfono, NIT) |
+| `cajas/{id}` | Apertura y cierre de caja | `movimientos` |
+| `codigosNegocio/{codigo}` | Código de acceso de cada restaurante | |
+| `solicitudesNegocio/{uid}` | Pedido de alta de un restaurante | |
+| `directorio/{idNegocio}` | Lista pública de restaurantes del inicio de sesión | |
+| `plataforma/...` | Versión mínima de la app y datos de la plataforma | |
+| `erroresApp/{id}` | Errores registrados por la app | |
 
 ## Reglas de seguridad (resumen)
 
 - Cada rol solo lee y escribe lo de su negocio y su sucursal.
-- El Administrador y el SuperAdmin deben entrar con el segundo paso (`sign_in_second_factor`).
+- La app pide al personal activar la verificación en dos pasos antes de entrar a su panel; una vez activa, Firebase pide el código en cada inicio de sesión. Las reglas no comprueban el segundo factor.
 - La cocina no puede leer `privado/contacto`. El repartidor solo mientras el pedido está Listo, En camino o En el lugar.
 - Los clientes no pueden listar cupones (solo consultar uno por código), y cada cupón es de un solo uso por cliente.
 - Los pedidos se validan al crearlos: precios, totales, cupón y control de cantidad.
@@ -44,7 +48,7 @@ Las reglas no son filtros: cada consulta de la app debe llevar los mismos filtro
 flutter analyze
 flutter test
 cd test_reglas
-npm test          (necesita Java 11 o más; probado con Java 23)
+npm test          (necesita Node 24 o más y Java 21 o más)
 ```
 
 ## Despliegue
